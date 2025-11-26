@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Outcomes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            width: 80%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #4b0082;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th {
+            background-color: #4b0082;
+            color: #fff;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            text-align: left;
+        }
+        .add-button {
+            background-color: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .add-button:hover {
+            background-color: #45a049;
+        }
+        .input-group {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            padding: 8px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Course Outcomes</h1>
+    <button class="add-button" onclick="showAddForm()">Add New</button>
+
+    <div id="add-form" style="display:none;">
+        <div class="input-group">
+            <input type="text" id="subject-name" placeholder="Subject Name" />
+            <input type="text" id="co-name" placeholder="CO Name (e.g., CO1)" />
+            <input type="text" id="co-title" placeholder="CO Title" />
+            <button class="add-button" onclick="addCO()">Save</button>
+        </div>
+    </div>
+
+    <table id="co-table">
+        <thead>
+            <tr>
+                <th>Sl No</th>
+                <th>CO Name</th>
+                <th>CO Title</th>
+                <th>Subject Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Table rows will be added dynamically by the user -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    let coCount = 0; // Initialize count
+
+    function showAddForm() {
+        document.getElementById("add-form").style.display = "block";
+    }
+
+    function addCO() {
+        const subjectName = document.getElementById("subject-name").value;
+        const coName = document.getElementById("co-name").value;
+        const coTitle = document.getElementById("co-title").value;
+
+        if (!subjectName || !coName || !coTitle) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        coCount++;
+        
+        // Add new row to the table
+        const table = document.getElementById("co-table").getElementsByTagName("tbody")[0];
+        const newRow = table.insertRow();
+
+        newRow.innerHTML = `
+            <td>${coCount}</td>
+            <td>${coName}</td>
+            <td>${coTitle}</td>
+            <td>${subjectName}</td>
+        `;
+
+        // Clear form fields and hide form
+        document.getElementById("subject-name").value = '';
+        document.getElementById("co-name").value = '';
+        document.getElementById("co-title").value = '';
+        document.getElementById("add-form").style.display = "none";
+    }
+</script>
+
+</body>
+</html>

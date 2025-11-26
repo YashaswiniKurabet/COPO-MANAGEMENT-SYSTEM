@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Details Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .form-container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            display: inline-block; /* Horizontal alignment */
+            margin-right: 20px;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 150px; /* Set input length to small */
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            text-align: center;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Enter Academic Details</h2>
+        <div class="form-group">
+            <label for="subjectName">Subject Name</label>
+            <input type="text" id="subjectName" name="subjectName">
+        </div>
+        <div class="form-group">
+            <label for="subjectCode">Subject Code</label>
+            <input type="text" id="subjectCode" name="subjectCode">
+        </div>
+        <div class="form-group">
+            <label for="academicYear">Academic Year</label>
+            <input type="text" id="academicYear" name="academicYear">
+        </div>
+        <div class="form-group">
+            <label for="semester">Semester</label>
+            <input type="text" id="semester" name="semester">
+        </div>
+        
+        <h2>Marks and Assessment</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>IA</th>
+                    <th>Marks Obtained</th>
+                    <th>CO</th>
+                    <th>PO</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1a</td>
+                    <td><input type="text" name="marks_1a"></td>
+                    <td><input type="text" name="co_1a"></td>
+                    <td><input type="text" name="po_1a"></td>
+                </tr>
+                <tr>
+                    <td>1b</td>
+                    <td><input type="text" name="marks_1b"></td>
+                    <td><input type="text" name="co_1b"></td>
+                    <td><input type="text" name="po_1b"></td>
+                </tr>
+                <tr>
+                    <td>2a</td>
+                    <td><input type="text" name="marks_2a"></td>
+                    <td><input type="text" name="co_2a"></td>
+                    <td><input type="text" name="po_2a"></td>
+                </tr>
+                <tr>
+                    <td>2b</td>
+                    <td><input type="text" name="marks_2b"></td>
+                    <td><input type="text" name="co_2b"></td>
+                    <td><input type="text" name="po_2b"></td>
+                </tr>
+                <tr>
+                    <td>3a</td>
+                    <td><input type="text" name="marks_3a"></td>
+                    <td><input type="text" name="co_3a"></td>
+                    <td><input type="text" name="po_3a"></td>
+                </tr>
+                <tr>
+                    <td>3b</td>
+                    <td><input type="text" name="marks_3b"></td>
+                    <td><input type="text" name="co_3b"></td>
+                    <td><input type="text" name="po_3b"></td>
+                </tr>
+                <tr>
+                    <td>4a</td>
+                    <td><input type="text" name="marks_4a"></td>
+                    <td><input type="text" name="co_4a"></td>
+                    <td><input type="text" name="po_4a"></td>
+                </tr>
+                <tr>
+                    <td>4b</td>
+                    <td><input type="text" name="marks_4b"></td>
+                    <td><input type="text" name="co_4b"></td>
+                    <td><input type="text" name="po_4b"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

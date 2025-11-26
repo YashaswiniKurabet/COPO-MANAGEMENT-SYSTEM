@@ -1,0 +1,166 @@
+<?php
+session_start();
+include('db_connect.php');  // Database connection
+
+// Ensure user is logged in
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+// Initialize $subject_name with a default value if it's not set in $_POST
+$subject_name = isset($_POST['subjectName']) ? $_POST['subjectName'] : '';
+
+// Fetch available subject names from the 'courses' table
+$sql_subjects = "SELECT subject_name FROM courses";
+$result_subjects = $conn->query($sql_subjects);
+
+// Fetch CO attainment values (assuming they are stored in session after CO Attainment page)
+$co_attainment = isset($_SESSION['co_attainment']) ? $_SESSION['co_attainment'] : [3, 3, 3, 3, 3]; // Default to 3 if not set
+
+// Handle form submission
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // Ensure the subject name is selected
+    if (!empty($subject_name)) {
+        // Loop through each CO-PO field
+        for ($co_number = 1; $co_number <= 5; $co_number++) {
+            for ($po_number = 1; $po_number <= 12; $po_number++) {
+                $field_name = "co" . $co_number . "po" . $po_number;
+
+                if (isset($_POST[$field_name]) && !empty($_POST[$field_name])) {
+                    $relationship_strength = $_POST[$field_name];
+
+                    // Insert into the database
+                    $sql = "INSERT INTO mapping (subject_name, co_number, po_number, relationship_strength) 
+                            VALUES ('$subject_name', $co_number, $po_number, $relationship_strength)";
+
+                    if ($conn->query($sql) !== TRUE) {
+                        echo "Error: " . $sql . "<br>" . $conn->error;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Fetch data to display in the table (if any)
+$sql_data = "SELECT * FROM mapping WHERE subject_name = '$subject_name'";
+$result_data = $conn->query($sql_data);
+
+// Calculate the averages for each PO based on CO attainment (from session or database)
+$po_values = [];
+for ($po = 1; $po <= 12; $po++) {
+    $po_values[$po] = [3 => 0, 2 => 0, 1 => 0]; // Store values for CO levels 3, 2, 1
+
+    foreach ($co_attainment as $co_index => $co_value) {
+        $sql_value = "SELECT relationship_strength FROM mapping WHERE subject_name = '$subject_name' AND co_number = " . ($co_index + 1) . " AND po_number = $po";
+        $result_value = $conn->query($sql_value);
+        if ($result_value && $row = $result_value->fetch_assoc()) {
+            $po_values[$po][$co_value] += $row['relationship_strength'];
+        }
+    }
+
+    // Average the relationship strengths for each CO attainment level (3, 2, 1)
+    foreach ($po_values[$po] as $level => $total) {
+        $po_values[$po][$level] = $total / 5; // Divide by 5 because there are 5 COs
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course and Program Outcomes Mapping</title>
+    <style>
+        /* Include the same CSS as before */
+    </style>
+</head>
+<body>
+    <h1>Course and Program Outcomes Mapping</h1>
+
+    <form id="outcomeForm" method="POST">
+        <label for="subjectName">Subject Name:</label>
+        <select id="subjectName" name="subjectName" required>
+            <option value="">Select a Subject</option>
+            <?php while ($row = $result_subjects->fetch_assoc()): ?>
+                <option value="<?php echo $row['subject_name']; ?>"
+                    <?php echo ($subject_name == $row['subject_name']) ? 'selected' : ''; ?>>
+                    <?php echo $row['subject_name']; ?>
+                </option>
+            <?php endwhile; ?>
+        </select>
+        <br><br>
+
+        <!-- Your existing table for CO-PO mapping here -->
+        <button type="submit">Save</button>
+    </form>
+
+    <!-- Canvas Element for the Graph -->
+    <div id="attainmentChart">
+        <canvas id="coPoChart"></canvas>
+    </div>
+
+    <!-- Include Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Prepare the PO data for the graph (for all 12 POs)
+        var poLabels = [];
+        var po3Values = [];
+        var po2Values = [];
+        var po1Values = [];
+
+        <?php for ($po = 1; $po <= 12; $po++): ?>
+            poLabels.push('PO<?php echo $po; ?>');
+            po3Values.push(<?php echo $po_values[$po][3]; ?>);
+            po2Values.push(<?php echo $po_values[$po][2]; ?>);
+            po1Values.push(<?php echo $po_values[$po][1]; ?>);
+        <?php endfor; ?>
+
+        // Create the graph using Chart.js
+        var ctx = document.getElementById('coPoChart').getContext('2d');
+        var coPoChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: poLabels,
+                datasets: [
+                    {
+                        label: 'CO Attainment Level 3',
+                        data: po3Values,
+                        backgroundColor: 'rgba(41, 128, 185, 0.6)',
+                        borderColor: 'rgba(41, 128, 185, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'CO Attainment Level 2',
+                        data: po2Values,
+                        backgroundColor: 'rgba(52, 152, 219, 0.6)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'CO Attainment Level 1',
+                        data: po1Values,
+                        backgroundColor: 'rgba(231, 76, 60, 0.6)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                    },
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Evaluation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .evaluation-container {
+            max-width: 100%;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+            white-space: nowrap;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .average {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        tfoot td {
+            font-weight: bold;
+            font-size: 20px; /* Increase font size */
+            padding: 15px; /* Increase padding */
+            background-color: #e0e0e0; /* Add background color for emphasis */
+            border: 3px solid #000; /* Add thick outline */
+        }
+        .highlight {
+            color: red; /* Change color to red */
+        }
+    </style>
+</head>
+<body>
+    <div class="evaluation-container">
+        <h2>Student Evaluation</h2>
+        <form id="evaluationForm">
+            <table>
+                <thead>
+                    <tr>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th>1A</th>
+                        <th>1B</th>
+                        <th>1C</th>
+                        <th>2A</th>
+                        <th>2B</th>
+                        <th>2C</th>
+                        <th>3A</th>
+                        <th>3B</th>
+                        <th>3C</th>
+                        <th>4A</th>
+                        <th>4B</th>
+                        <th>4C</th>
+                    </tr>
+                </thead>
+                <tbody id="students">
+                    <!-- Example row -->
+                    <tr>
+                        <td><input type="text" name="usn[]" placeholder="USN"></td>
+                        <td><input type="text" name="studentName[]" placeholder="Student Name"></td>
+                        <td><input type="number" name="1A[]" min="0" max="5" required></td>
+                        <td><input type="number" name="1B[]" min="0" max="5" required></td>
+                        <td><input type="number" name="1C[]" min="0" max="5" required></td>
+                        <td><input type="number" name="2A[]" min="0" max="5" required></td>
+                        <td><input type="number" name="2B[]" min="0" max="5" required></td>
+                        <td><input type="number" name="2C[]" min="0" max="5" required></td>
+                        <td><input type="number" name="3A[]" min="0" max="5" required></td>
+                        <td><input type="number" name="3B[]" min="0" max="5" required></td>
+                        <td><input type="number" name="3C[]" min="0" max="5" required></td>
+                        <td><input type="number" name="4A[]" min="0" max="5" required></td>
+                        <td><input type="number" name="4B[]" min="0" max="5" required></td>
+                        <td><input type="number" name="4C[]" min="0" max="5" required></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">Average</td>
+                        <td id="avg1A" class="average"></td>
+                        <td id="avg1B" class="average"></td>
+                        <td id="avg1C" class="average"></td>
+                        <td id="avg2A" class="average"></td>
+                        <td id="avg2B" class="average"></td>
+                        <td id="avg2C" class="average"></td>
+                        <td id="avg3A" class="average"></td>
+                        <td id="avg3B" class="average"></td>
+                        <td id="avg3C" class="average"></td>
+                        <td id="avg4A" class="average"></td>
+                        <td id="avg4B" class="average"></td>
+                        <td id="avg4C" class="average"></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <button type="button" onclick="addStudent()">Add Student</button>
+            <button type="button" onclick="calculateAverages()">Calculate Averages</button>
+        </form>
+    </div>
+
+    <script>
+        function addStudent() {
+            const table = document.getElementById('students');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" name="usn[]" placeholder="USN"></td>
+                <td><input type="text" name="studentName[]" placeholder="Student Name"></td>
+                <td><input type="number" name="1A[]" min="0" max="5" required></td>
+                <td><input type="number" name="1B[]" min="0" max="5" required></td>
+                <td><input type="number" name="1C[]" min="0" max="5" required></td>
+                <td><input type="number" name="2A[]" min="0" max="5" required></td>
+                <td><input type="number" name="2B[]" min="0" max="5" required></td>
+                <td><input type="number" name="2C[]" min="0" max="5" required></td>
+                <td><input type="number" name="3A[]" min="0" max="5" required></td>
+                <td><input type="number" name="3B[]" min="0" max="5" required></td>
+                <td><input type="number" name="3C[]" min="0" max="5" required></td>
+                <td><input type="number" name="4A[]" min="0" max="5" required></td>
+                <td><input type="number" name="4B[]" min="0" max="5" required></td>
+                <td><input type="number" name="4C[]" min="0" max="5" required></td>
+            `;
+            table.appendChild(row);
+        }
+
+        function calculateAverages() {
+            const rows = document.querySelectorAll('#students tr');
+            const totals = {
+                '1A': 0, '1B': 0, '1C': 0, '2A': 0, '2B': 0, '2C': 0,
+                '3A': 0, '3B': 0, '3C': 0, '4A': 0, '4B': 0, '4C': 0
+            };
+            const counts = {
+                '1A': 0, '1B': 0, '1C': 0, '2A': 0, '2B': 0, '2C': 0,
+                '3A': 0, '3B': 0, '3C': 0, '4A': 0, '4B': 0, '4C': 0
+            };
+
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input[type="number"]');
+                inputs.forEach(input => {
+                    const name = input.name.match(/\d[A-C]/)[0];
+                    totals[name] += parseFloat(input.value) || 0;
+                    counts[name]++;
+                });
+            });
+
+            for (const key in totals) {
+                const average = totals[key] / counts[key];
+                const avgElement = document.getElementById(avg${key});
+                avgElement.textContent = average.toFixed(2);
+            
+            }
+        }
+    </script>
+</body>
+</html>

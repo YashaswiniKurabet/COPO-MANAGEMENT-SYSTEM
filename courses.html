@@ -1,0 +1,90 @@
+<?php
+session_start();  // Start session
+
+// Check if the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    // Redirect to login page if not logged in
+    header('Location: login.php');
+    exit();
+}
+
+// Include database connection
+include('db_connect.php');
+
+// Fetch courses from the database
+function getCourses() {
+    global $conn;
+    $sql = "SELECT * FROM courses ORDER BY semester ASC";
+    $result = $conn->query($sql);
+    $courses = [];
+    if ($result->num_rows > 0) {
+        while ($row = $result->fetch_assoc()) {
+            $courses[] = $row;
+        }
+    }
+    return $courses;
+}
+
+// Add a new course
+if (isset($_POST['action']) && $_POST['action'] == 'add_course') {
+    $semester = $_POST['semester'];
+    $scheme = $_POST['scheme'];
+    $subjectCode = $_POST['subject_code'];
+    $subjectName = $_POST['subject_name'];
+
+    if ($semester && $scheme && $subjectCode && $subjectName) {
+        // Prepare SQL query to insert data into the 'courses' table
+        $stmt = $conn->prepare("INSERT INTO courses (semester, scheme, subject_code, subject_name) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("isss", $semester, $scheme, $subjectCode, $subjectName);
+        if ($stmt->execute()) {
+            // Success message if course is added
+            echo "<script>alert('Course added successfully!');</script>";
+        } else {
+            // Error message if query fails
+            echo "<script>alert('Error: " . $stmt->error . "');</script>";
+        }
+        $stmt->close();
+    } else {
+        // Alert if required fields are missing
+        echo "<script>alert('All fields are required!');</script>";
+    }
+}
+
+// Get courses
+$courses = getCourses();
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management</title>
+</head>
+<body>
+
+    <h1>Course Management</h1>
+
+    <!-- Form to add a new course -->
+    <form action="courses.php" method="POST">
+        <input type="number" name="semester" placeholder="Enter semester" required>
+        <input type="text" name="scheme" placeholder="Enter scheme" required>
+        <input type="text" name="subject_code" placeholder="Enter subject code" required>
+        <input type="text" name="subject_name" placeholder="Enter subject name" required>
+        <button type="submit" name="action" value="add_course">Add Course</button>
+    </form>
+
+    <h2>Courses List</h2>
+    <ul>
+        <?php foreach ($courses as $course) { ?>
+            <li>
+                <?php echo $course['semester']; ?> - 
+                <?php echo $course['scheme']; ?> - 
+                <?php echo $course['subject_name']; ?> 
+                (<?php echo $course['subject_code']; ?>)
+            </li>
+        <?php } ?>
+    </ul>
+
+</body>
+</html>
